@@ -1,3 +1,4 @@
+import "server-only";
 import mongoose, { Mongoose } from "mongoose";
 
 interface MongooseCache {
@@ -27,7 +28,8 @@ export async function connectDB(): Promise<Mongoose> {
     );
   }
 
-  if (cached.conn) {
+  // Return existing active connection if readyState is connected (1)
+  if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
   }
 
@@ -36,15 +38,14 @@ export async function connectDB(): Promise<Mongoose> {
       bufferCommands: false,
     };
 
-    cached.promise = mongoose.connect(uri, opts).then((mongooseInstance) => {
-      return mongooseInstance;
-    });
+    cached.promise = mongoose.connect(uri, opts);
   }
 
   try {
     cached.conn = await cached.promise;
   } catch (error) {
     cached.promise = null;
+    cached.conn = null;
     throw error;
   }
 

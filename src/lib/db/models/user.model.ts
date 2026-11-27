@@ -1,3 +1,4 @@
+import "server-only";
 import mongoose, { Document, Model, Schema } from "mongoose";
 
 export type UserRole = "customer" | "admin";
@@ -48,7 +49,9 @@ const UserSchema = new Schema<IUserDocument>(
     googleId: {
       type: String,
       required: false,
+      unique: true,
       sparse: true,
+      trim: true,
     },
     isActive: {
       type: Boolean,

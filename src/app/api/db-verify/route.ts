@@ -5,6 +5,11 @@ export async function GET() {
   // Ensure this handler executes strictly at request time, never during build prerendering
   await connection();
 
+  // Restrict endpoint to development environment to prevent infrastructure reconnaissance in production
+  if (process.env.NODE_ENV === "production") {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
@@ -12,7 +17,7 @@ export async function GET() {
       {
         configured: false,
         connected: false,
-        message: "MONGODB_URI is not defined. Please define it in .env.local.",
+        message: "MONGODB_URI is not defined in .env.local.",
       },
       { status: 200 }
     );
@@ -24,8 +29,7 @@ export async function GET() {
       {
         configured: false,
         connected: false,
-        message:
-          "Placeholder <db_password> detected. Replace with the actual database password in .env.local to verify a live connection.",
+        message: "Placeholder detected. Replace <db_password> in .env.local to establish a live connection.",
       },
       { status: 200 }
     );
@@ -35,24 +39,24 @@ export async function GET() {
     const mongoose = await connectDB();
     const isConnected = mongoose.connection.readyState === 1;
 
+    // Return minimal status without exposing internal database names or connection metadata
     return NextResponse.json(
       {
         configured: true,
         connected: isConnected,
-        database: mongoose.connection.name,
-        message: isConnected
-          ? "Successfully connected to MongoDB Atlas."
-          : "MongoDB connection initiated but readyState is not yet connected.",
+        message: isConnected ? "Database connected successfully." : "Database connection pending.",
       },
       { status: 200 }
     );
   } catch (error) {
+    // Log detailed error server-side only; never leak error details or connection strings to the client
+    console.error("Database connection verification error:", error);
+
     return NextResponse.json(
       {
         configured: true,
         connected: false,
-        message: "Failed to connect to MongoDB Atlas.",
-        error: error instanceof Error ? error.message : "Unknown connection error",
+        message: "Failed to connect to the database.",
       },
       { status: 500 }
     );

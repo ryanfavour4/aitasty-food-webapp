@@ -1,3 +1,20 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Delicious Food Delivered Fast",
+  description:
+    "Order fresh, chef-prepared meals from your favourite local restaurants with lightning-fast delivery and artisan taste.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "Delicious Food Delivered Fast | AITasty",
+    description:
+      "Order fresh, chef-prepared meals from your favourite local restaurants with lightning-fast delivery.",
+    url: "/",
+  },
+};
+
 export default function HomePage() {
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
